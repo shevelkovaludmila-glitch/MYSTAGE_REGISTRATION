@@ -247,12 +247,6 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
         <div class="err-msg" id="e-agent"></div>
       </div>
       <div class="field">
-        <label for="cat">Категория выступления <span>*</span></label>
-        <select id="cat"><option value="">Выберите категорию</option></select>
-        <input id="catOther" class="hidden" style="margin-top:8px" placeholder="Укажите свой тип контента">
-        <div class="err-msg" id="e-cat"></div>
-      </div>
-      <div class="field">
         <label for="video">Ссылка на видео-интервью <span>*</span></label>
         <p class="hint">Видео должно открываться по ссылке без авторизации и запроса доступа — иначе заявка не рассматривается.</p>
         <input id="video" inputmode="url" autocomplete="off" placeholder="https://">
@@ -264,6 +258,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
     <section id="step2" class="hidden">
       <p class="hint" id="durNote" style="margin-bottom:12px"></p>
       <div class="tabs" id="tabs"></div>
+      <div id="blockTheme" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
       <div id="days"></div>
       <div id="pcPending" class="note hidden"></div>
       <p style="text-align:center;margin:18px 0 0">
@@ -316,10 +311,10 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycby8Epr4czNNV0Qns4ubL8WZFD1F714VGOmqxdzm0sL53ipGsIM2nM1T_rWACDu7tYVF9g/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzjsxvrLamZME3IJ1414HPQ2tU7j39-hbxOquX_Hl4s1BYhYP1312JeTcGs33vC-h640A/exec';
 /* ──────────────────────────────── */
 
-const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{} };
+const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{} };
 const $ = function(id){ return document.getElementById(id); };
 
 /* ---------- загрузка ---------- */
@@ -345,24 +340,17 @@ async function boot(){
   $('loading').classList.add('hidden');
 
   const c = S.cfg;
-  $('themeLine').innerHTML = c.theme
-    ? 'Тема месяца: <b>' + esc(c.theme) + '</b>'
-    : 'Запись ведущих на эфиры канала';
-  if (c.rules_url) { $('rulesLink').href = c.rules_url; $('rulesLink').classList.remove('hidden'); }
+  $('themeLine').textContent = 'Запись ведущих на эфиры канала';
+  if (/^https?:\/\//i.test(c.rules_url || '')) {
+    $('rulesLink').href = c.rules_url;
+    $('rulesLink').classList.remove('hidden');
+  }
 
   if (!c.open) {
     $('closed').classList.remove('hidden');
     $('closedText').textContent = c.closed_reason || 'Приём заявок временно приостановлен.';
     return;
   }
-
-  const sel = $('cat');
-  (c.categories || []).forEach(function(name){
-    const o = document.createElement('option'); o.value = name; o.textContent = name; sel.appendChild(o);
-  });
-  sel.addEventListener('change', function(){
-    $('catOther').classList.toggle('hidden', sel.value !== 'Другое');
-  });
 
   $('app').classList.remove('hidden');
   $('bar').classList.remove('hidden');
@@ -403,6 +391,13 @@ function buildTabs(){
     $('durNote').textContent = 'Одно выступление — ' + mins + ' мин. Можно выбрать несколько слотов, в том числе в разные дни. Нажмите на день, чтобы раскрыть время.';
   }
 
+  const weekNote = $('blockTheme');
+  if (S.block === 'Тематическая неделя' && S.cfg.theme_week_title) {
+    weekNote.classList.remove('hidden');
+    weekNote.innerHTML = 'Тема недели: <b style="color:var(--text)">' + esc(S.cfg.theme_week_title) +
+      '</b><br>У каждого дня внутри недели свой талант — он подписан на карточке дня.';
+  } else weekNote.classList.add('hidden');
+
   const pc = S.cfg.pc_day;
   const note = $('pcPending');
   if (pc && pc.date && !pc.time_known) {
@@ -433,7 +428,7 @@ function renderDays(){
     head.className = 'day-head';
     head.innerHTML =
       '<div><div class="day-date">' + esc(day.label) + ' <span class="day-week">' + esc(day.weekday) + '</span></div>' +
-        (day.talent ? '<span class="day-talent">' + esc(day.talent) + '</span>' : '') +
+        (day.talent ? '<span class="day-talent">Тема: ' + esc(day.talent) + '</span>' : '') +
       '</div>' +
       '<div class="day-meta"><div class="day-free">свободно<br>' + free + ' из ' + day.list.length + '</div>' +
       '<span class="chev">▼</span></div>';
@@ -525,7 +520,8 @@ function renderTopics(){
     const group = document.createElement('div');
     group.className = 'tgroup';
     group.innerHTML = '<div class="tgroup-title">' + esc(block) +
-      (block === 'Тематическая неделя' ? ' — свой талант каждый день' : '') + '</div>';
+      (block === 'Тематическая неделя' && S.cfg.theme_week_title
+        ? ' — ' + esc(S.cfg.theme_week_title) : '') + '</div>';
 
     mine.forEach(function(d){
       const key = topicKey(d);
@@ -538,15 +534,42 @@ function renderTopics(){
         (d.talent
           ? '<div class="tcard-theme">Тема дня: ' + esc(d.talent) + '</div>'
           : '<div class="tcard-theme none">Тема дня не объявлена — предложите своё направление</div>');
-      const ta = document.createElement('textarea');
-      ta.placeholder = 'Название вашего выступления в этот день';
-      ta.value = S.topics[key] || '';
-      ta.oninput = function(){ S.topics[key] = ta.value; ta.classList.remove('err'); err.classList.remove('show'); };
       const err = document.createElement('div');
       err.className = 'err-msg';
+
+      const sel = document.createElement('select');
+      sel.innerHTML = '<option value="">Категория выступления</option>';
+      (S.cfg.categories || []).forEach(function(name){
+        const o = document.createElement('option');
+        o.value = name; o.textContent = name;
+        sel.appendChild(o);
+      });
+      sel.value = S.cats[key] || '';
+
+      const other = document.createElement('input');
+      other.placeholder = 'Укажите свой тип контента';
+      other.style.marginTop = '8px';
+      other.value = S.catsOther[key] || '';
+      other.className = S.cats[key] === 'Другое' ? '' : 'hidden';
+      other.oninput = function(){ S.catsOther[key] = other.value; };
+
+      sel.onchange = function(){
+        S.cats[key] = sel.value;
+        other.classList.toggle('hidden', sel.value !== 'Другое');
+        sel.classList.remove('err'); err.classList.remove('show');
+      };
+
+      const ta = document.createElement('textarea');
+      ta.style.marginTop = '8px';
+      ta.placeholder = 'Тема ваших выступлений в этот день';
+      ta.value = S.topics[key] || '';
+      ta.oninput = function(){ S.topics[key] = ta.value; ta.classList.remove('err'); err.classList.remove('show'); };
+
+      card.appendChild(sel);
+      card.appendChild(other);
       card.appendChild(ta);
       card.appendChild(err);
-      card._input = ta; card._err = err; card._key = key;
+      card._input = ta; card._sel = sel; card._err = err; card._key = key;
       group.appendChild(card);
     });
     box.appendChild(group);
@@ -559,7 +582,13 @@ function validateTopics(){
   for (let i = 0; i < cards.length; i++){
     const c = cards[i];
     const val = (S.topics[c._key] || '').trim();
-    if (val.length < 3){
+    if (!(S.cats[c._key] || '').trim()){
+      c._sel.classList.add('err');
+      c._err.textContent = 'Выберите категорию выступления для этого дня.';
+      c._err.classList.add('show');
+      if (!first) first = c;
+      ok = false;
+    } else if (val.length < 3){
       c._input.classList.add('err');
       c._err.textContent = 'Напишите тему выступления для этого дня.';
       c._err.classList.add('show');
@@ -576,13 +605,17 @@ $('refresh').onclick = function(){ load(false).then(renderDays).then(function(){
 
 /* ---------- валидация ---------- */
 function form(){
-  const cat = $('cat').value === 'Другое' ? ($('catOther').value.trim() || 'Другое') : $('cat').value;
   return {
     bigo_id: $('bigo').value.trim(),
     agent_id: $('agent').value.trim(),
-    category: cat,
     video_url: $('video').value.trim()
   };
+}
+
+/** Категория дня с учётом варианта «Другое». */
+function catOf(key){
+  const c = S.cats[key] || '';
+  return c === 'Другое' ? ((S.catsOther[key] || '').trim() || 'Другое') : c;
 }
 
 function fail(id, msg){
@@ -593,7 +626,7 @@ function fail(id, msg){
   return false;
 }
 function clearErr(){
-  ['bigo','agent','cat','video'].forEach(function(id){
+  ['bigo','agent','video'].forEach(function(id){
     $(id).classList.remove('err'); $('e-' + id).classList.remove('show');
   });
 }
@@ -603,7 +636,6 @@ function validate(){
   const f = form(); let ok = true;
   if (!/^\S{2,30}$/.test(f.bigo_id)) ok = fail('bigo', 'Укажите ID без пробелов и без слова «ID».');
   if (!f.agent_id) ok = fail('agent', 'Укажите ID агента.') && ok;
-  if (!f.category) ok = fail('cat', 'Выберите категорию.') && ok;
   if (!/^https?:\/\/\S+$/i.test(f.video_url)) ok = fail('video', 'Ссылка должна начинаться с http:// или https://') && ok;
   if (!ok) { const bad = document.querySelector('.err'); if (bad) bad.scrollIntoView({ block:'center', behavior:'smooth' }); }
   return ok;
@@ -618,15 +650,15 @@ function renderSummary(){
     const el = document.createElement('div');
     el.className = 'pill';
     el.innerHTML = '<div><b>' + esc(d.label) + ' · ' + esc((S.topics[topicKey(d)] || '').trim()) + '</b>' +
-      '<small>' + esc(d.block) + (d.talent ? ' · ' + esc(d.talent) : '') + ' · ' +
+      '<small>' + esc(catOf(topicKey(d))) + ' · ' + esc(d.block) +
+      (d.talent ? ' · ' + esc(d.talent) : '') + ' · ' +
       d.slots.map(function(s){ return s.start; }).join(', ') + '</small></div>';
     box.appendChild(el);
   });
 
   const f = form();
   $('sumData').innerHTML = '<h3>Ваши данные</h3>' +
-    row('Bigo ID', f.bigo_id) + row('ID агента', f.agent_id) +
-    row('Категория', f.category) + row('Видео', f.video_url);
+    row('Bigo ID', f.bigo_id) + row('ID агента', f.agent_id) + row('Видео', f.video_url);
 }
 function row(k, v){ return '<div class="sum-row"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
 
@@ -639,11 +671,15 @@ $('next').onclick = async function(){
 
   S.sending = true; paintBar();
   $('next').textContent = 'Отправляем…';
-  const topics = {};
+  const topics = {}, categories = {};
   selectedDays().forEach(function(d){
-    d.slots.forEach(function(s){ topics[s.slot_id] = (S.topics[topicKey(d)] || '').trim(); });
+    const key = topicKey(d);
+    d.slots.forEach(function(s){
+      topics[s.slot_id] = (S.topics[key] || '').trim();
+      categories[s.slot_id] = catOf(key);
+    });
   });
-  const payload = Object.assign(form(), { slots: S.selected, topics: topics });
+  const payload = Object.assign(form(), { slots: S.selected, topics: topics, categories: categories });
 
   try {
     const res = await fetch(API_URL, {
