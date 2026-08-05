@@ -237,8 +237,8 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
     <section id="step1">
       <div class="field">
         <label for="bigo">Bigo ID <span>*</span></label>
-        <p class="hint">Ваш ID так, как он написан в профиле — без пробелов и без слова «ID».</p>
-        <input id="bigo" autocomplete="off" placeholder="Например, Slavyanka_song">
+        <p class="hint">Только буквы, цифры, точка и подчёркивание, от 4 символов. Если копируете из приложения вместе с подписью «ID: », она уберётся сама.</p>
+        <input id="bigo" autocomplete="off" placeholder="Например, lu.sh">
         <div class="err-msg" id="e-bigo"></div>
       </div>
       <div class="field">
@@ -311,7 +311,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycby0u6b9mmsSRrXZyqXKLIVp16kQgKBMVZFwJ1rINjEiQz3_V4NCi04aBp1zc1cPg1LaWA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzlAwAPXv2PukGtFhMC2r-doBAAGyNBHyId-58-FPlMRAcYI__c-wsj30j-aZYlUm4clQ/exec';
 /* ──────────────────────────────── */
 
 const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{} };
@@ -606,10 +606,15 @@ $('refresh').onclick = function(){ load(false).then(renderDays).then(function(){
 /* ---------- валидация ---------- */
 function form(){
   return {
-    bigo_id: $('bigo').value.trim(),
+    bigo_id: cleanBigoId($('bigo').value),
     agent_id: $('agent').value.trim(),
     video_url: $('video').value.trim()
   };
+}
+
+/** Убирает подпись «ID:» и пробелы, оставляя сам идентификатор. */
+function cleanBigoId(v){
+  return String(v || '').replace(/^\s*ID\s*[:：]\s*/i, '').replace(/\s+/g, '');
 }
 
 /** Категория дня с учётом варианта «Другое». */
@@ -634,7 +639,11 @@ function clearErr(){
 function validate(){
   clearErr();
   const f = form(); let ok = true;
-  if (!/^\S{2,30}$/.test(f.bigo_id)) ok = fail('bigo', 'Укажите ID без пробелов и без слова «ID».');
+  if (!/^[A-Za-z0-9._]{4,40}$/.test(f.bigo_id)) {
+    ok = fail('bigo', f.bigo_id.length < 4
+      ? 'В Bigo ID не меньше 4 символов.'
+      : 'В Bigo ID допустимы только буквы, цифры, точка и подчёркивание.');
+  }
   if (!f.agent_id) ok = fail('agent', 'Укажите ID агента.') && ok;
   if (!/^https?:\/\/\S+$/i.test(f.video_url)) ok = fail('video', 'Ссылка должна начинаться с http:// или https://') && ok;
   if (!ok) { const bad = document.querySelector('.err'); if (bad) bad.scrollIntoView({ block:'center', behavior:'smooth' }); }
@@ -737,7 +746,8 @@ function esc(v){
   });
 }
 $('bigo').addEventListener('input', function(e){
-  e.target.value = e.target.value.replace(/\s/g, '');
+  // «ID: lu.sh», скопированное из приложения, приводим к «lu.sh»
+  e.target.value = cleanBigoId(e.target.value);
 });
 
 boot();
