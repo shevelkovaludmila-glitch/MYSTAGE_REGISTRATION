@@ -231,12 +231,6 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
         <div class="err-msg" id="e-agent"></div>
       </div>
       <div class="field">
-        <label for="uid">UID <span>*</span></label>
-        <p class="hint">Числовой UID из профиля — по нему мы собираем итоговое расписание.</p>
-        <input id="uid" inputmode="numeric" autocomplete="off" placeholder="602333073">
-        <div class="err-msg" id="e-uid"></div>
-      </div>
-      <div class="field">
         <label for="cat">Категория выступления <span>*</span></label>
         <select id="cat"><option value="">Выберите категорию</option></select>
         <input id="catOther" class="hidden" style="margin-top:8px" placeholder="Укажите свой тип контента">
@@ -302,7 +296,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzNjGQ0uzHPI5Rzm2ePe6UNY39UszyjTXwJL_Xh5B0zOzp74Jgk3-WU0vboZcwgz8VKQg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyHqwYlZGNtHK-TeEcUurj2fGhKsHY9POHPA4xct_RQiIQ3lRqkcxUBw2G0L7T7qn1xYA/exec';
 /* ──────────────────────────────── */
 
 const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{} };
@@ -489,7 +483,6 @@ function form(){
   return {
     bigo_id: $('bigo').value.trim(),
     agent_id: $('agent').value.trim(),
-    uid: $('uid').value.trim(),
     category: cat,
     topic: $('topic').value.trim(),
     video_url: $('video').value.trim()
@@ -504,7 +497,7 @@ function fail(id, msg){
   return false;
 }
 function clearErr(){
-  ['bigo','agent','uid','cat','topic','video'].forEach(function(id){
+  ['bigo','agent','cat','topic','video'].forEach(function(id){
     $(id).classList.remove('err'); $('e-' + id).classList.remove('show');
   });
 }
@@ -514,7 +507,6 @@ function validate(){
   const f = form(); let ok = true;
   if (!/^\S{2,30}$/.test(f.bigo_id)) ok = fail('bigo', 'Укажите ID без пробелов и без слова «ID».');
   if (!f.agent_id) ok = fail('agent', 'Укажите ID агента.') && ok;
-  if (!/^\d{4,15}$/.test(f.uid)) ok = fail('uid', 'UID — только цифры.') && ok;
   if (!f.category) ok = fail('cat', 'Выберите категорию.') && ok;
   if (f.topic.length < 3) ok = fail('topic', 'Напишите тему выступления.') && ok;
   if (!/^https?:\/\/\S+$/i.test(f.video_url)) ok = fail('video', 'Ссылка должна начинаться с http:// или https://') && ok;
@@ -546,7 +538,7 @@ function renderSummary(){
 
   const f = form();
   $('sumData').innerHTML = '<h3>Ваши данные</h3>' +
-    row('Bigo ID', f.bigo_id) + row('ID агента', f.agent_id) + row('UID', f.uid) +
+    row('Bigo ID', f.bigo_id) + row('ID агента', f.agent_id) +
     row('Категория', f.category) + row('Тема', f.topic) + row('Видео', f.video_url);
 }
 function row(k, v){ return '<div class="sum-row"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
@@ -618,9 +610,6 @@ function esc(v){
 }
 $('bigo').addEventListener('input', function(e){
   e.target.value = e.target.value.replace(/\s/g, '');
-});
-$('uid').addEventListener('input', function(e){
-  e.target.value = e.target.value.replace(/[^\d]/g, '');
 });
 
 boot();
