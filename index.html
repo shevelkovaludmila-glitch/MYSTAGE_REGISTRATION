@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Моя Сцена❤️ — запись на канал</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0812;
+  --ink-2:#151021;
+  --card:#1B1428;
+  --line:rgba(255,255,255,.10);
+  --text:#F4EEF9;
+  --muted:#A297B5;
+  --hot:#FF2E7E;
+  --violet:#8B5CF6;
+  --grad:linear-gradient(100deg,#FF2E7E 0%,#B14CF0 55%,#6D6BF7 100%);
+  --ok:#3FD69A;
+  --warn:#FFB020;
+  --r:14px;
+  --pad:clamp(14px,4vw,22px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:clamp(15px,3.9vw,16px);
+  line-height:1.5;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3,.display{font-family:Unbounded,Manrope,sans-serif;font-weight:700;letter-spacing:-.02em;margin:0}
+
+/* ── шапка ── */
+header{
+  padding:calc(20px + env(safe-area-inset-top)) 0 18px;
+  background:radial-gradient(120% 100% at 50% 0,rgba(255,46,126,.20),transparent 70%);
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+h1{font-size:clamp(1.5rem,7vw,2.1rem);line-height:1.1}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.theme-line{margin-top:10px;color:var(--muted);font-size:.92rem}
+.theme-line b{color:var(--text);font-weight:700}
+.rules{
+  display:inline-flex;align-items:center;gap:8px;margin-top:14px;
+  padding:9px 15px;border:1px solid var(--line);border-radius:999px;
+  color:var(--text);text-decoration:none;font-size:.85rem;font-weight:500;background:rgba(255,255,255,.03)
+}
+.rules:hover{border-color:var(--hot)}
+
+/* ── шаги ── */
+.steps{display:flex;gap:6px;margin:18px 0 22px}
+.steps div{
+  flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.10);position:relative;
+}
+.steps div.on{background:var(--grad)}
+.step-label{font-size:.78rem;color:var(--muted);margin:-14px 0 18px;letter-spacing:.04em}
+
+/* ── поля ── */
+.field{margin-bottom:18px}
+label{display:block;font-size:.88rem;font-weight:700;margin-bottom:6px}
+label span{color:var(--hot)}
+.hint{font-size:.78rem;color:var(--muted);margin:0 0 8px;line-height:1.45}
+input,select,textarea{
+  width:100%;padding:13px 14px;border-radius:var(--r);
+  background:var(--ink-2);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:1rem;outline:none
+}
+textarea{resize:vertical;min-height:76px}
+input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+input.err,select.err,textarea.err{border-color:var(--hot)}
+.err-msg{font-size:.8rem;color:#FF7AA8;margin-top:6px;display:none}
+.err-msg.show{display:block}
+
+/* ── вкладки блоков ── */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;padding:10px 16px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--muted);font-size:.86rem;font-weight:700;
+  font-family:inherit;cursor:pointer
+}
+.tab.on{background:var(--grad);border-color:transparent;color:#fff}
+
+/* ── день + слоты ── */
+.day{border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.day-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.day.open .day-head{border-bottom:1px solid var(--line)}
+.day-date{font-family:Unbounded,sans-serif;font-weight:500;font-size:1rem}
+.day-week{font-size:.76rem;color:var(--muted);text-transform:lowercase}
+.day-meta{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.day-free{font-size:.74rem;color:var(--muted);text-align:right;line-height:1.25}
+.chev{color:var(--muted);font-size:.7rem;transition:transform .15s ease}
+.day.open .chev{transform:rotate(180deg)}
+.day-talent{
+  display:block;margin-top:4px;font-size:.8rem;color:var(--hot);font-weight:700;
+  letter-spacing:.02em
+}
+.slots{display:none;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;padding:12px}
+.day.open .slots{display:grid}
+.slot{
+  border:1px solid var(--line);border-radius:10px;background:var(--ink-2);
+  padding:8px 4px 7px;text-align:center;cursor:pointer;font-family:inherit;color:var(--text);
+  transition:transform .12s ease,border-color .12s ease
+}
+.slot:active{transform:scale(.96)}
+.slot .t{font-size:.82rem;font-weight:700;letter-spacing:-.01em}
+.slot .seats{display:flex;gap:3px;justify-content:center;margin-top:6px}
+.seat{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18)}
+.seat.busy{background:var(--hot)}
+.slot.on{border-color:transparent;background:var(--grad);color:#fff}
+.slot.on .seat{background:rgba(255,255,255,.35)}
+.slot.on .seat.busy{background:#fff}
+.slot.full{opacity:.32;cursor:not-allowed}
+.slot.full .t{text-decoration:line-through}
+.slot.flash{animation:flash .9s ease 2}
+@keyframes flash{0%,100%{border-color:var(--line)}50%{border-color:var(--hot)}}
+
+/* ── сводка ── */
+.sum{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px;margin-bottom:16px}
+.sum h3{font-size:.95rem;margin-bottom:12px}
+.sum-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line);font-size:.88rem}
+.sum-row:first-of-type{border-top:0}
+.sum-row span{color:var(--muted);flex:0 0 auto}
+.sum-row b{font-weight:700;text-align:right;word-break:break-word}
+.pill-list{display:flex;flex-direction:column;gap:8px}
+.pill{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 13px;border-radius:12px;background:var(--ink-2);border:1px solid var(--line);font-size:.86rem
+}
+.pill small{display:block;color:var(--muted);font-size:.74rem;margin-top:2px}
+.pill button{
+  background:none;border:0;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer;padding:4px 6px
+}
+.pill button:hover{color:var(--hot)}
+
+/* ── нижняя панель ── */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:rgba(11,8,18,.94);border-top:1px solid var(--line);
+  padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(12px)
+}
+.bar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-count{flex:1;font-size:.82rem;color:var(--muted);line-height:1.3}
+.bar-count b{display:block;color:var(--text);font-size:.95rem;font-weight:700}
+.btn{
+  padding:14px 22px;border-radius:999px;border:0;background:var(--grad);color:#fff;
+  font-family:Unbounded,sans-serif;font-weight:500;font-size:.9rem;cursor:pointer;white-space:nowrap
+}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--text);font-family:Manrope,sans-serif;font-weight:700}
+
+/* ── состояния ── */
+.state{text-align:center;padding:56px 0}
+.state h2{font-size:1.25rem;margin-bottom:10px}
+.state p{color:var(--muted);max-width:34ch;margin:0 auto}
+.spinner{
+  width:34px;height:34px;border-radius:50%;margin:0 auto 18px;
+  border:3px solid rgba(255,255,255,.12);border-top-color:var(--hot);animation:spin .8s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));
+  z-index:30;max-width:calc(100% - 32px);
+  background:#2A1020;border:1px solid var(--hot);color:#FFD9E6;
+  padding:12px 16px;border-radius:12px;font-size:.85rem;display:none;line-height:1.4
+}
+.toast.show{display:block}
+.note{
+  border:1px dashed var(--line);border-radius:14px;padding:14px;color:var(--muted);
+  font-size:.85rem;text-align:center
+}
+.ids{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;color:var(--muted);word-break:break-all;margin-top:10px}
+.hidden{display:none !important}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">BIGO LIVE · СНГ</div>
+    <h1>Моя <em>Сцена</em>❤️</h1>
+    <div class="theme-line" id="themeLine"></div>
+    <a class="rules hidden" id="rulesLink" href="#" target="_blank" rel="noopener">📌 Правила участия</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div id="loading" class="state">
+    <div class="spinner"></div>
+    <p>Загружаем расписание канала…</p>
+  </div>
+
+  <div id="fatal" class="state hidden">
+    <h2>Не удалось загрузить слоты</h2>
+    <p id="fatalText">Проверьте интернет и обновите страницу.</p>
+    <p style="margin-top:18px"><button class="btn ghost" onclick="location.reload()">Обновить</button></p>
+  </div>
+
+  <div id="closed" class="state hidden">
+    <h2>Запись закрыта</h2>
+    <p id="closedText"></p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="steps"><div id="s1" class="on"></div><div id="s2"></div><div id="s3"></div></div>
+    <div class="step-label" id="stepLabel">Шаг 1 из 3 — о вас</div>
+
+    <!-- ШАГ 1 -->
+    <section id="step1">
+      <div class="field">
+        <label for="bigo">Bigo ID <span>*</span></label>
+        <p class="hint">Только цифры. Правильно — 12345678, неправильно — ID:12345678.</p>
+        <input id="bigo" inputmode="numeric" autocomplete="off" placeholder="12345678">
+        <div class="err-msg" id="e-bigo"></div>
+      </div>
+      <div class="field">
+        <label for="agent">ID агента <span>*</span></label>
+        <input id="agent" autocomplete="off" placeholder="ID вашего агентства">
+        <div class="err-msg" id="e-agent"></div>
+      </div>
+      <div class="field">
+        <label for="nick">Ник на BIGO <span>*</span></label>
+        <input id="nick" autocomplete="off" placeholder="Как вас видят зрители">
+        <div class="err-msg" id="e-nick"></div>
+      </div>
+      <div class="field">
+        <label for="cat">Категория выступления <span>*</span></label>
+        <select id="cat"><option value="">Выберите категорию</option></select>
+        <input id="catOther" class="hidden" style="margin-top:8px" placeholder="Укажите свой тип контента">
+        <div class="err-msg" id="e-cat"></div>
+      </div>
+      <div class="field">
+        <label for="topic">Тема выступления <span>*</span></label>
+        <p class="hint">Придумайте запоминающееся название, в котором видна связь с темой дня. Нейтральные названия вроде «Мой эфир» не принимаем.</p>
+        <textarea id="topic" placeholder="Например: «Караоке под тайские фонарики»"></textarea>
+        <div class="err-msg" id="e-topic"></div>
+      </div>
+      <div class="field">
+        <label for="video">Ссылка на видео-интервью <span>*</span></label>
+        <p class="hint">Видео должно открываться по ссылке без авторизации и запроса доступа — иначе заявка не рассматривается.</p>
+        <input id="video" inputmode="url" autocomplete="off" placeholder="https://">
+        <div class="err-msg" id="e-video"></div>
+      </div>
+    </section>
+
+    <!-- ШАГ 2 -->
+    <section id="step2" class="hidden">
+      <p class="hint" id="durNote" style="margin-bottom:12px"></p>
+      <div class="tabs" id="tabs"></div>
+      <div id="days"></div>
+      <div id="pcPending" class="note hidden"></div>
+      <p style="text-align:center;margin:18px 0 0">
+        <button class="btn ghost" id="refresh">Обновить свободные места</button>
+      </p>
+    </section>
+
+    <!-- ШАГ 3 -->
+    <section id="step3" class="hidden">
+      <div class="sum">
+        <h3>Ваши слоты</h3>
+        <div class="pill-list" id="sumSlots"></div>
+      </div>
+      <div class="sum" id="sumData"></div>
+      <p class="hint" style="text-align:center">После отправки заявку можно только отозвать через агента. Проверьте данные.</p>
+    </section>
+
+    <!-- УСПЕХ -->
+    <section id="done" class="hidden">
+      <div class="state">
+        <h2>Заявка отправлена</h2>
+        <p>Мы отсмотрим видео и объявим состав эфиров после отбора. Результат придёт через вашего агента.</p>
+        <div class="ids" id="doneIds"></div>
+        <p style="margin-top:22px"><button class="btn ghost" onclick="location.reload()">Записаться ещё раз</button></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="bar hidden" id="bar">
+  <div class="bar-in">
+    <div class="bar-count" id="barCount"></div>
+    <button class="btn ghost hidden" id="back">Назад</button>
+    <button class="btn" id="next">Далее</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────── НАСТРОЙКА ───────────
+   Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwNbExJ9Etp59B2MnoUJiv5kQMmHL8rYFSwZORgHhFBILP0qE0eFV1anHA2Y3x8KzFCkg/exec';
+/* ──────────────────────────────── */
+
+const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{} };
+const $ = function(id){ return document.getElementById(id); };
+
+/* ---------- загрузка ---------- */
+async function load(initial){
+  const url = API_URL + '?action=' + (initial ? 'init' : 'slots') + '&t=' + Date.now();
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Сервер вернул ошибку');
+  S.slots = data.slots || [];
+  if (data.config) S.cfg = data.config;
+  return data;
+}
+
+async function boot(){
+  try {
+    await load(true);
+  } catch (err) {
+    $('loading').classList.add('hidden');
+    $('fatal').classList.remove('hidden');
+    $('fatalText').textContent = 'Не удалось связаться с сервером. Проверьте интернет и обновите страницу.';
+    return;
+  }
+  $('loading').classList.add('hidden');
+
+  const c = S.cfg;
+  $('themeLine').innerHTML = c.theme
+    ? 'Тема месяца: <b>' + esc(c.theme) + '</b>'
+    : 'Запись ведущих на эфиры канала';
+  if (c.rules_url) { $('rulesLink').href = c.rules_url; $('rulesLink').classList.remove('hidden'); }
+
+  if (!c.open) {
+    $('closed').classList.remove('hidden');
+    $('closedText').textContent = c.closed_reason || 'Приём заявок временно приостановлен.';
+    return;
+  }
+
+  const sel = $('cat');
+  (c.categories || []).forEach(function(name){
+    const o = document.createElement('option'); o.value = name; o.textContent = name; sel.appendChild(o);
+  });
+  sel.addEventListener('change', function(){
+    $('catOther').classList.toggle('hidden', sel.value !== 'Другое');
+  });
+
+  $('app').classList.remove('hidden');
+  $('bar').classList.remove('hidden');
+  buildTabs();
+  paintBar();
+
+  setInterval(function(){
+    if (S.step === 2 && !S.sending) load(false).then(renderDays).catch(function(){});
+  }, 60000);
+}
+
+/* ---------- вкладки и слоты ---------- */
+function toMin(t){ const p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+
+function blocksPresent(){
+  const order = ['Пятница','Тематическая неделя','День ПК'];
+  const found = {};
+  S.slots.forEach(function(s){ found[s.block] = true; });
+  return order.filter(function(b){ return found[b]; });
+}
+
+function buildTabs(){
+  const list = blocksPresent();
+  S.block = S.block && list.indexOf(S.block) !== -1 ? S.block : list[0];
+  const box = $('tabs'); box.innerHTML = '';
+  list.forEach(function(b){
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (b === S.block ? ' on' : '');
+    btn.textContent = b;
+    btn.onclick = function(){ S.block = b; buildTabs(); };
+    box.appendChild(btn);
+  });
+  renderDays();
+
+  const first = S.slots.filter(function(s){ return s.block === S.block; })[0];
+  if (first) {
+    const mins = (toMin(first.end) || 1440) - toMin(first.start);
+    $('durNote').textContent = 'Одно выступление — ' + mins + ' мин. Можно выбрать несколько слотов, в том числе в разные дни. Нажмите на день, чтобы раскрыть время.';
+  }
+
+  const pc = S.cfg.pc_day;
+  const note = $('pcPending');
+  if (pc && pc.date && !pc.time_known) {
+    note.classList.remove('hidden');
+    note.textContent = 'День ПК — ' + pc.date_label + '. Время уточняется, запись откроем отдельно.';
+  } else note.classList.add('hidden');
+}
+
+function renderDays(){
+  const box = $('days');
+  const mine = S.slots.filter(function(s){ return s.block === S.block; });
+  if (!mine.length) { box.innerHTML = '<div class="note">В этом блоке пока нет слотов.</div>'; return; }
+
+  const byDate = [];
+  mine.forEach(function(s){
+    let day = byDate.filter(function(d){ return d.date === s.date; })[0];
+    if (!day) { day = { date:s.date, label:s.date_label, weekday:s.weekday, talent:s.talent, list:[] }; byDate.push(day); }
+    day.list.push(s);
+  });
+
+  box.innerHTML = '';
+  byDate.forEach(function(day, idx){
+    if (S.open[day.date] === undefined) S.open[day.date] = (idx === 0);
+    const free = day.list.filter(function(s){ return !s.is_full; }).length;
+    const el = document.createElement('div');
+    el.className = 'day' + (S.open[day.date] ? ' open' : '');
+    const head = document.createElement('div');
+    head.className = 'day-head';
+    head.innerHTML =
+      '<div><div class="day-date">' + esc(day.label) + ' <span class="day-week">' + esc(day.weekday) + '</span></div>' +
+        (day.talent ? '<span class="day-talent">' + esc(day.talent) + '</span>' : '') +
+      '</div>' +
+      '<div class="day-meta"><div class="day-free">свободно<br>' + free + ' из ' + day.list.length + '</div>' +
+      '<span class="chev">▼</span></div>';
+    head.onclick = function(){ S.open[day.date] = !S.open[day.date]; el.classList.toggle('open'); };
+    el.appendChild(head);
+    const grid = document.createElement('div');
+    grid.className = 'slots';
+    day.list.forEach(function(s){ grid.appendChild(slotEl(s)); });
+    el.appendChild(grid);
+    box.appendChild(el);
+  });
+  paintBar();
+}
+
+function slotEl(s){
+  const b = document.createElement('button');
+  const on = S.selected.indexOf(s.slot_id) !== -1;
+  b.className = 'slot' + (s.is_full && !on ? ' full' : '') + (on ? ' on' : '');
+  b.dataset.id = s.slot_id;
+  b.title = s.start + '–' + s.end + (s.is_full ? ' · мест нет' : ' · свободно ' + s.free + ' из ' + S.cfg.max_per_slot);
+  let seats = '';
+  for (let i = 0; i < S.cfg.max_per_slot; i++) seats += '<i class="seat' + (i < s.taken ? ' busy' : '') + '"></i>';
+  b.innerHTML = '<div class="t">' + s.start + '</div><div class="seats">' + seats + '</div>';
+  b.onclick = function(){
+    if (s.is_full && !on) { toast('Слот ' + s.start + ' уже занят — выберите другой.'); return; }
+    const i = S.selected.indexOf(s.slot_id);
+    if (i !== -1) S.selected.splice(i, 1);
+    else {
+      const lim = S.cfg.max_slots_per_user;
+      if (lim > 0 && S.selected.length >= lim) { toast('Больше ' + lim + ' слотов на один Bigo ID выбрать нельзя.'); return; }
+      S.selected.push(s.slot_id);
+    }
+    renderDays();
+  };
+  return b;
+}
+
+/* ---------- нижняя панель и шаги ---------- */
+function paintBar(){
+  const n = S.selected.length;
+  const count = $('barCount');
+  if (S.step === 1) count.innerHTML = '<b>Заполните данные</b>Дальше выберете слоты';
+  else if (S.step === 2) count.innerHTML = n ? '<b>Выбрано слотов: ' + n + '</b>Можно из разных дней' : '<b>Слоты не выбраны</b>Нажмите на время';
+  else count.innerHTML = '<b>Проверьте заявку</b>Слотов: ' + n;
+
+  $('next').textContent = S.step === 3 ? 'Отправить заявку' : 'Далее';
+  $('next').disabled = (S.step === 2 && n === 0) || S.sending;
+  $('back').classList.toggle('hidden', S.step === 1);
+}
+
+function go(step){
+  S.step = step;
+  ['step1','step2','step3'].forEach(function(id, i){ $(id).classList.toggle('hidden', i + 1 !== step); });
+  ['s1','s2','s3'].forEach(function(id, i){ $(id).classList.toggle('on', i < step); });
+  $('stepLabel').textContent = 'Шаг ' + step + ' из 3 — ' + ['о вас','выбор слотов','подтверждение'][step - 1];
+  if (step === 3) renderSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  paintBar();
+}
+
+$('back').onclick = function(){ go(S.step - 1); };
+$('refresh').onclick = function(){ load(false).then(renderDays).then(function(){ toast('Свободные места обновлены'); }).catch(function(){ toast('Не удалось обновить'); }); };
+
+/* ---------- валидация ---------- */
+function form(){
+  const cat = $('cat').value === 'Другое' ? ($('catOther').value.trim() || 'Другое') : $('cat').value;
+  return {
+    bigo_id: $('bigo').value.trim(),
+    agent_id: $('agent').value.trim(),
+    nickname: $('nick').value.trim(),
+    category: cat,
+    topic: $('topic').value.trim(),
+    video_url: $('video').value.trim()
+  };
+}
+
+function fail(id, msg){
+  $(id).classList.add('err');
+  const box = $('e-' + id);
+  box.textContent = msg;
+  box.classList.add('show');
+  return false;
+}
+function clearErr(){
+  ['bigo','agent','nick','cat','topic','video'].forEach(function(id){
+    $(id).classList.remove('err'); $('e-' + id).classList.remove('show');
+  });
+}
+
+function validate(){
+  clearErr();
+  const f = form(); let ok = true;
+  if (!/^\d{4,15}$/.test(f.bigo_id)) ok = fail('bigo', 'Только цифры, без пробелов и слова «ID».');
+  if (!f.agent_id) ok = fail('agent', 'Укажите ID агента.') && ok;
+  if (!f.nickname) ok = fail('nick', 'Укажите ник на BIGO.') && ok;
+  if (!f.category) ok = fail('cat', 'Выберите категорию.') && ok;
+  if (f.topic.length < 3) ok = fail('topic', 'Напишите тему выступления.') && ok;
+  if (!/^https?:\/\/\S+$/i.test(f.video_url)) ok = fail('video', 'Ссылка должна начинаться с http:// или https://') && ok;
+  if (!ok) { const bad = document.querySelector('.err'); if (bad) bad.scrollIntoView({ block:'center', behavior:'smooth' }); }
+  return ok;
+}
+
+/* ---------- сводка ---------- */
+function slotById(id){ return S.slots.filter(function(s){ return s.slot_id === id; })[0]; }
+
+function renderSummary(){
+  const box = $('sumSlots'); box.innerHTML = '';
+  S.selected.slice().sort().forEach(function(id){
+    const s = slotById(id); if (!s) return;
+    const el = document.createElement('div');
+    el.className = 'pill';
+    el.innerHTML = '<div><b>' + esc(s.date_label) + ', ' + s.start + '–' + s.end + '</b>' +
+      '<small>' + esc(s.block) + (s.talent ? ' · ' + esc(s.talent) : '') + '</small></div>';
+    const rm = document.createElement('button');
+    rm.textContent = '×'; rm.title = 'Убрать слот';
+    rm.onclick = function(){
+      S.selected.splice(S.selected.indexOf(id), 1);
+      if (!S.selected.length) { go(2); toast('Выберите хотя бы один слот.'); }
+      else { renderSummary(); paintBar(); }
+    };
+    el.appendChild(rm);
+    box.appendChild(el);
+  });
+
+  const f = form();
+  $('sumData').innerHTML = '<h3>Ваши данные</h3>' +
+    row('Bigo ID', f.bigo_id) + row('ID агента', f.agent_id) + row('Ник', f.nickname) +
+    row('Категория', f.category) + row('Тема', f.topic) + row('Видео', f.video_url);
+}
+function row(k, v){ return '<div class="sum-row"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
+
+/* ---------- отправка ---------- */
+$('next').onclick = async function(){
+  if (S.step === 1) { if (validate()) go(2); return; }
+  if (S.step === 2) { if (S.selected.length) go(3); return; }
+  if (S.sending) return;
+
+  S.sending = true; paintBar();
+  $('next').textContent = 'Отправляем…';
+  const payload = Object.assign(form(), { slots: S.selected });
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (data.ok) {
+      $('step3').classList.add('hidden');
+      $('done').classList.remove('hidden');
+      $('bar').classList.add('hidden');
+      $('doneIds').textContent = 'Номера заявок: ' + data.request_ids.join(', ');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    toast(data.error || 'Заявку не приняли. Попробуйте ещё раз.');
+    if (data.conflicted_slots && data.conflicted_slots.length) {
+      data.conflicted_slots.forEach(function(id){
+        const i = S.selected.indexOf(id); if (i !== -1) S.selected.splice(i, 1);
+      });
+      await load(false);
+      data.conflicted_slots.forEach(function(id){
+        const s = slotById(id);
+        if (s) S.open[s.date] = true;
+      });
+      go(2);
+      renderDays();
+      data.conflicted_slots.forEach(function(id){
+        const el = document.querySelector('.slot[data-id="' + id + '"]');
+        if (el) { el.classList.add('flash'); el.scrollIntoView({ block:'center', behavior:'smooth' }); }
+      });
+    }
+  } catch (err) {
+    toast('Нет связи с сервером. Данные сохранены на странице — попробуйте отправить ещё раз.');
+  } finally {
+    S.sending = false;
+    $('next').textContent = S.step === 3 ? 'Отправить заявку' : 'Далее';
+    paintBar();
+  }
+};
+
+/* ---------- мелочи ---------- */
+let toastTimer;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 5000);
+}
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+$('bigo').addEventListener('input', function(e){
+  e.target.value = e.target.value.replace(/[^\d]/g, '');
+});
+
+boot();
+</script>
+</body>
+</html>
