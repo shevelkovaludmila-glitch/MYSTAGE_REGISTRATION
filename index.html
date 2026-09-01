@@ -253,6 +253,12 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
         <div class="err-msg" id="e-agent"></div>
       </div>
       <div class="field">
+        <label for="contact"><span data-txt="contact_label">Контакт</span></label>
+        <p class="hint" data-txt="contact_hint">Ваш контакт для связи. По возможности, укажите, пожалуйста, Ваш ник в Телеграме.</p>
+        <input id="contact" autocomplete="off" data-txt-ph="contact_placeholder" placeholder="@username">
+        <div class="err-msg" id="e-contact"></div>
+      </div>
+      <div class="field">
         <label for="video"><span data-txt="video_label">Ссылка на видео-интервью</span> <span>*</span></label>
         <p class="hint" data-txt="video_hint">Видео должно открываться по ссылке без авторизации и запроса доступа — иначе заявка не рассматривается.</p>
         <input id="video" inputmode="url" autocomplete="off" placeholder="https://">
@@ -315,7 +321,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycby6GnpkgKt4SpJ8eUof6bW7tJkZfLAgmsViygjMYijLfE8tQHBjCX65n255-BHHQfujjg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyt3hnw6zS0XmGrTkaMtbA-7UkcXar7TbBvnkZeeQENW4Ba_T67Zyx8o3jsiv8o6UWl_w/exec';
 /* ──────────────────────────────── */
 
 const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{}, texts:{} };
@@ -647,6 +653,7 @@ function form(){
   return {
     bigo_id: cleanBigoId($('bigo').value),
     agent_id: cleanBigoId($('agent').value),
+    contact: $('contact').value.trim(),
     video_url: $('video').value.trim()
   };
 }
@@ -710,7 +717,7 @@ function fail(id, msg){
   return false;
 }
 function clearErr(){
-  ['bigo','agent','video'].forEach(function(id){
+  ['bigo','agent','contact','video'].forEach(function(id){
     $(id).classList.remove('err'); $('e-' + id).classList.remove('show');
   });
 }
@@ -743,6 +750,7 @@ function renderSummary(){
   const f = form();
   $('sumData').innerHTML = '<h3>' + esc(txt('summary_data_title', 'Ваши данные')) + '</h3>' +
     row(txt('bigo_label', 'Bigo ID'), f.bigo_id) + row(txt('agent_label', 'ID агента'), f.agent_id) +
+    (f.contact ? row(txt('contact_label', 'Контакт'), f.contact) : '') +
     row(txt('summary_video', 'Видео'), f.video_url);
 }
 function row(k, v){ return '<div class="sum-row"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
