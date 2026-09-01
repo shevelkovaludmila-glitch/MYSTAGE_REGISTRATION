@@ -311,7 +311,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycby7LsUFcguR5cnDiRwuwZvIUQrBOQV_KBUI-r-wT3Qoa_AfS1YCFneac2OxtoC2aBH8GA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxRs2CMQ8x2A19fGpHPd0nhs1Zutj_Csbjw0GdUtg82OaiRrEai4hPc4y-G10d7CfR67Q/exec';
 /* ──────────────────────────────── */
 
 const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{} };
@@ -398,11 +398,15 @@ function buildTabs(){
       '</b><br>У каждого дня внутри недели свой талант — он подписан на карточке дня.';
   } else weekNote.classList.add('hidden');
 
-  const pc = S.cfg.pc_day;
+  // дни ПК, у которых ещё не назначено время
+  const pending = S.cfg.pc_pending || [];
   const note = $('pcPending');
-  if (pc && pc.date && !pc.time_known) {
+  if (pending.length) {
     note.classList.remove('hidden');
-    note.textContent = 'День ПК — ' + pc.date_label + '. Время уточняется, запись откроем отдельно.';
+    note.innerHTML = (pending.length > 1 ? 'Дни ПК: ' : 'День ПК: ') +
+      pending.map(function(d){
+        return esc(d.date_label) + (d.talent ? ' (' + esc(d.talent) + ')' : '');
+      }).join(', ') + '. Время уточняется, запись откроем отдельно.';
   } else note.classList.add('hidden');
 }
 
