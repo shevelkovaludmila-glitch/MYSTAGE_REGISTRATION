@@ -315,7 +315,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyJZq-kDyEzMUyNOmPLa-FP02fuj_Qz4ST2lUS_KA1GqEb6VUo47I177bLKYFUFp0Jhsg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby6GnpkgKt4SpJ8eUof6bW7tJkZfLAgmsViygjMYijLfE8tQHBjCX65n255-BHHQfujjg/exec';
 /* ──────────────────────────────── */
 
 const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{}, texts:{} };
@@ -406,7 +406,8 @@ function buildTabs(){
   $('durNote').classList.toggle('hidden', !intro);
 
   const weekNote = $('blockTheme');
-  if (S.block === 'Тематическая неделя' && S.cfg.theme_week_title) {
+  if (S.block === 'Тематическая неделя' && S.cfg.theme_week_title &&
+      (txt('week_theme_label', '') || txt('week_theme_note', ''))) {
     weekNote.classList.remove('hidden');
     weekNote.innerHTML = '<b style="color:var(--text)">' +
       txt('week_theme_label', 'Тема недели: ') + esc(S.cfg.theme_week_title) + '</b><br>' +
@@ -422,6 +423,10 @@ function buildTabs(){
     : '');
   if (noteText) { blockNote.classList.remove('hidden'); blockNote.textContent = noteText; }
   else blockNote.classList.add('hidden');
+
+  // общее примечание под сеткой скрывается, если ячейку очистили
+  const bottom = document.querySelector('[data-txt="slot_note"]');
+  if (bottom) bottom.classList.toggle('hidden', !txt('slot_note', ''));
 
   // дни ПК, у которых ещё не назначено время
   const pending = S.cfg.pc_pending || [];
@@ -647,25 +652,43 @@ function form(){
 }
 
 /* ---------- тексты из таблицы ---------- */
-/** Значение текста по ключу; если в таблице пусто — остаётся то, что зашито в странице. */
+/**
+ * Надписи, без которых страницей нельзя пользоваться: если такую ячейку очистить,
+ * останется текст по умолчанию, иначе получится кнопка без подписи.
+ */
+const REQUIRED_TEXTS = ['next_button','submit_button','back_button','sending_button',
+  'reload_button','refresh_button','again_button','category_placeholder',
+  'err_bigo','err_agent','err_video','err_category','err_topic','err_generic','err_network'];
+
+/**
+ * Значение текста по ключу. Очищенная ячейка = надпись убрана со страницы.
+ * Значение по умолчанию подставляется, только если строки в листе нет вовсе.
+ */
 function txt(key, fallback){
   const v = (S.texts || {})[key];
-  return (v === undefined || v === null || String(v).trim() === '') ? fallback : String(v);
+  if (v === undefined || v === null) return fallback;
+  const t = String(v).trim();
+  if (t === '' && REQUIRED_TEXTS.indexOf(key) !== -1) return fallback;
+  return t;
 }
 
 /** Подставляет тексты из листа «Тексты» во все элементы с data-txt и data-txt-ph. */
 function applyTexts(map){
   S.texts = map || {};
   document.querySelectorAll('[data-txt]').forEach(function(el){
-    const v = S.texts[el.getAttribute('data-txt')];
-    if (v !== undefined && String(v).trim() !== '') el.textContent = v;
+    const key = el.getAttribute('data-txt');
+    if (S.texts[key] === undefined) return;          // строки нет в листе — оставляем как есть
+    const v = txt(key, el.textContent);
+    el.textContent = v;
+    el.classList.toggle('hidden', v === '');         // пустая ячейка — надпись убрана
   });
   document.querySelectorAll('[data-txt-ph]').forEach(function(el){
-    const v = S.texts[el.getAttribute('data-txt-ph')];
-    if (v !== undefined && String(v).trim() !== '') el.placeholder = v;
+    const key = el.getAttribute('data-txt-ph');
+    if (S.texts[key] !== undefined) el.placeholder = S.texts[key];
   });
   if (S.texts.page_title) document.title = S.texts.page_title;
-  if (S.texts.heading) $('mainTitle').innerHTML = esc(S.texts.heading).replace(/\*(.+?)\*/g, '<em>$1</em>');
+  const head = txt('heading', '');
+  if (head) $('mainTitle').innerHTML = esc(head).replace(/\*(.+?)\*/g, '<em>$1</em>');
 }
 
 /** Убирает подпись «ID:» и пробелы, оставляя сам идентификатор. Общая для Bigo ID и ID агента. */
