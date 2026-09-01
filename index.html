@@ -205,9 +205,9 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <header>
   <div class="wrap">
     <div class="eyebrow">BIGO LIVE · СНГ</div>
-    <h1>Моя <em>Сцена</em>❤️</h1>
+    <h1 id="mainTitle">Моя <em>Сцена</em>❤️</h1>
     <div class="theme-line" id="themeLine"></div>
-    <a class="rules hidden" id="rulesLink" href="#" target="_blank" rel="noopener">📌 Правила участия</a>
+    <a class="rules hidden" id="rulesLink" href="#" target="_blank" rel="noopener" data-txt="rules_button">📌 Правила участия</a>
   </div>
 </header>
 
@@ -215,18 +215,23 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 
   <div id="loading" class="state">
     <div class="spinner"></div>
-    <p>Загружаем расписание канала…</p>
+    <p data-txt="loading">Загружаем расписание канала…</p>
   </div>
 
   <div id="fatal" class="state hidden">
-    <h2>Не удалось загрузить слоты</h2>
+    <h2 data-txt="error_title">Не удалось загрузить слоты</h2>
     <p id="fatalText">Проверьте интернет и обновите страницу.</p>
     <p style="margin-top:18px"><button class="btn ghost" onclick="location.reload()">Обновить</button></p>
   </div>
 
   <div id="closed" class="state hidden">
-    <h2>Запись закрыта</h2>
+    <h2 data-txt="closed_title">Запись закрыта</h2>
     <p id="closedText"></p>
+  </div>
+
+  <div id="empty" class="state hidden">
+    <h2 data-txt="empty_title">Расписание ещё не опубликовано</h2>
+    <p data-txt="empty_text">Слоты на этот месяц пока не выставлены. Загляните позже — мы объявим открытие записи.</p>
   </div>
 
   <div id="app" class="hidden">
@@ -236,19 +241,20 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
     <!-- ШАГ 1 -->
     <section id="step1">
       <div class="field">
-        <label for="bigo">Bigo ID <span>*</span></label>
-        <input id="bigo" autocomplete="off" placeholder="Например, lu.sh">
+        <label for="bigo"><span data-txt="bigo_label">Bigo ID</span> <span>*</span></label>
+        <p class="hint" data-txt="bigo_hint">Если копируете из приложения вместе с подписью «ID: », она уберётся сама.</p>
+        <input id="bigo" autocomplete="off" data-txt-ph="bigo_placeholder" placeholder="Например, lu.sh">
         <div class="err-msg" id="e-bigo"></div>
       </div>
       <div class="field">
-        <label for="agent">ID агента <span>*</span></label>
-        <p class="hint">Если копируете из приложения вместе с подписью «ID: », она уберётся сама.</p>
-        <input id="agent" autocomplete="off" placeholder="ID вашего агентства">
+        <label for="agent"><span data-txt="agent_label">ID агента</span> <span>*</span></label>
+        <p class="hint" data-txt="agent_hint">Если копируете из приложения вместе с подписью «ID: », она уберётся сама.</p>
+        <input id="agent" autocomplete="off" data-txt-ph="agent_placeholder" placeholder="ID вашего агентства">
         <div class="err-msg" id="e-agent"></div>
       </div>
       <div class="field">
-        <label for="video">Ссылка на видео-интервью <span>*</span></label>
-        <p class="hint">Видео должно открываться по ссылке без авторизации и запроса доступа — иначе заявка не рассматривается.</p>
+        <label for="video"><span data-txt="video_label">Ссылка на видео-интервью</span> <span>*</span></label>
+        <p class="hint" data-txt="video_hint">Видео должно открываться по ссылке без авторизации и запроса доступа — иначе заявка не рассматривается.</p>
         <input id="video" inputmode="url" autocomplete="off" placeholder="https://">
         <div class="err-msg" id="e-video"></div>
       </div>
@@ -261,38 +267,35 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
       <div id="blockTheme" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
       <div id="days"></div>
       <div id="pcPending" class="note hidden"></div>
+      <div class="note" style="text-align:left;margin-top:16px" data-txt="slot_note">Примечание: при регистрации вы выбираете один часовой слот. Администратор может назначить вам любой 15-минутный слот в рамках выбранного промежутка, чтобы обеспечить более справедливое распределение пар.</div>
       <p style="text-align:center;margin:18px 0 0">
-        <button class="btn ghost" id="refresh">Обновить свободные места</button>
+        <button class="btn ghost" id="refresh" data-txt="refresh_button">Обновить свободные места</button>
       </p>
     </section>
 
     <!-- ШАГ 3 — темы по дням -->
     <section id="step3" class="hidden">
-      <div class="note" style="text-align:left;margin-bottom:16px">
-        У каждого дня своя тематика. Придумайте название выступления, в котором видна связь
-        с темой дня — нейтральные названия вроде «Мой эфир» не принимаем.
-        Тема действует на все слоты, которые вы заняли в этот день.
-      </div>
+      <div class="note" style="text-align:left;margin-bottom:16px" data-txt="topics_intro">У каждого дня своя тематика. Придумайте название выступления, в котором видна связь с темой дня — нейтральные названия вроде «Мой эфир» не принимаем. Тема действует на все слоты, которые вы заняли в этот день.</div>
       <div id="topicDays"></div>
     </section>
 
     <!-- ШАГ 4 -->
     <section id="step4" class="hidden">
       <div class="sum">
-        <h3>Ваши слоты</h3>
+        <h3 data-txt="summary_slots_title">Ваши слоты</h3>
         <div class="pill-list" id="sumSlots"></div>
       </div>
       <div class="sum" id="sumData"></div>
-      <p class="hint" style="text-align:center">После отправки заявку можно только отозвать через агента. Проверьте данные.</p>
+      <p class="hint" style="text-align:center" data-txt="summary_note">После отправки заявку можно только отозвать через агента. Проверьте данные.</p>
     </section>
 
     <!-- УСПЕХ -->
     <section id="done" class="hidden">
       <div class="state">
-        <h2>Заявка отправлена</h2>
-        <p>Мы отсмотрим видео и объявим состав эфиров после отбора. Результат придёт через вашего агента.</p>
+        <h2 data-txt="done_title">Заявка отправлена</h2>
+        <p data-txt="done_text">Мы отсмотрим видео и объявим состав эфиров после отбора. Результат придёт через вашего агента.</p>
         <div class="ids" id="doneIds"></div>
-        <p style="margin-top:22px"><button class="btn ghost" onclick="location.reload()">Записаться ещё раз</button></p>
+        <p style="margin-top:22px"><button class="btn ghost" onclick="location.reload()" data-txt="again_button">Записаться ещё раз</button></p>
       </div>
     </section>
   </div>
@@ -311,10 +314,10 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxRs2CMQ8x2A19fGpHPd0nhs1Zutj_Csbjw0GdUtg82OaiRrEai4hPc4y-G10d7CfR67Q/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzIinfeQEDFvCsXVHiLXUjG24h2ixHPeUYfY8DEXdWCDyjElHZv9yKQeTmsphP6lkSpkA/exec';
 /* ──────────────────────────────── */
 
-const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{} };
+const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{}, texts:{} };
 const $ = function(id){ return document.getElementById(id); };
 
 /* ---------- загрузка ---------- */
@@ -340,7 +343,8 @@ async function boot(){
   $('loading').classList.add('hidden');
 
   const c = S.cfg;
-  $('themeLine').textContent = 'Запись ведущих на эфиры канала';
+  applyTexts(c.texts || {});
+  $('themeLine').textContent = txt('subtitle', 'Запись ведущих на эфиры канала');
   if (/^https?:\/\//i.test(c.rules_url || '')) {
     $('rulesLink').href = c.rules_url;
     $('rulesLink').classList.remove('hidden');
@@ -349,6 +353,11 @@ async function boot(){
   if (!c.open) {
     $('closed').classList.remove('hidden');
     $('closedText').textContent = c.closed_reason || 'Приём заявок временно приостановлен.';
+    return;
+  }
+
+  if (!S.slots.length) {                       // все дни выключены или слоты ещё не собраны
+    $('empty').classList.remove('hidden');
     return;
   }
 
@@ -374,6 +383,12 @@ function blocksPresent(){
 
 function buildTabs(){
   const list = blocksPresent();
+  if (!list.length) {                          // слотов не осталось — форма дальше не имеет смысла
+    $('app').classList.add('hidden');
+    $('bar').classList.add('hidden');
+    $('empty').classList.remove('hidden');
+    return;
+  }
   S.block = S.block && list.indexOf(S.block) !== -1 ? S.block : list[0];
   const box = $('tabs'); box.innerHTML = '';
   list.forEach(function(b){
@@ -388,7 +403,9 @@ function buildTabs(){
   const first = S.slots.filter(function(s){ return s.block === S.block; })[0];
   if (first) {
     const mins = (toMin(first.end) || 1440) - toMin(first.start);
-    $('durNote').textContent = 'Одно выступление — ' + mins + ' мин. Можно выбрать несколько слотов, в том числе в разные дни. Нажмите на день, чтобы раскрыть время.';
+    $('durNote').textContent = txt('slots_intro',
+      'Одно выступление — ' + mins + ' мин. Можно выбрать несколько слотов, в том числе в разные дни. Нажмите на день, чтобы раскрыть время.')
+      .replace('{мин}', mins);
   }
 
   const weekNote = $('blockTheme');
@@ -605,7 +622,7 @@ function validateTopics(){
 }
 
 $('back').onclick = function(){ go(S.step - 1); };
-$('refresh').onclick = function(){ load(false).then(renderDays).then(function(){ toast('Свободные места обновлены'); }).catch(function(){ toast('Не удалось обновить'); }); };
+$('refresh').onclick = function(){ load(false).then(buildTabs).then(function(){ toast('Свободные места обновлены'); }).catch(function(){ toast('Не удалось обновить'); }); };
 
 /* ---------- валидация ---------- */
 function form(){
@@ -614,6 +631,28 @@ function form(){
     agent_id: cleanBigoId($('agent').value),
     video_url: $('video').value.trim()
   };
+}
+
+/* ---------- тексты из таблицы ---------- */
+/** Значение текста по ключу; если в таблице пусто — остаётся то, что зашито в странице. */
+function txt(key, fallback){
+  const v = (S.texts || {})[key];
+  return (v === undefined || v === null || String(v).trim() === '') ? fallback : String(v);
+}
+
+/** Подставляет тексты из листа «Тексты» во все элементы с data-txt и data-txt-ph. */
+function applyTexts(map){
+  S.texts = map || {};
+  document.querySelectorAll('[data-txt]').forEach(function(el){
+    const v = S.texts[el.getAttribute('data-txt')];
+    if (v !== undefined && String(v).trim() !== '') el.textContent = v;
+  });
+  document.querySelectorAll('[data-txt-ph]').forEach(function(el){
+    const v = S.texts[el.getAttribute('data-txt-ph')];
+    if (v !== undefined && String(v).trim() !== '') el.placeholder = v;
+  });
+  if (S.texts.page_title) document.title = S.texts.page_title;
+  if (S.texts.heading) $('mainTitle').innerHTML = esc(S.texts.heading).replace(/\*(.+?)\*/g, '<em>$1</em>');
 }
 
 /** Убирает подпись «ID:» и пробелы, оставляя сам идентификатор. Общая для Bigo ID и ID агента. */
