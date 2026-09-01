@@ -204,7 +204,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 
 <header>
   <div class="wrap">
-    <div class="eyebrow">BIGO LIVE · СНГ</div>
+    <div class="eyebrow" data-txt="eyebrow">BIGO LIVE · СНГ</div>
     <h1 id="mainTitle">Моя <em>Сцена</em>❤️</h1>
     <div class="theme-line" id="themeLine"></div>
     <a class="rules hidden" id="rulesLink" href="#" target="_blank" rel="noopener" data-txt="rules_button">📌 Правила участия</a>
@@ -221,7 +221,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
   <div id="fatal" class="state hidden">
     <h2 data-txt="error_title">Не удалось загрузить слоты</h2>
     <p id="fatalText">Проверьте интернет и обновите страницу.</p>
-    <p style="margin-top:18px"><button class="btn ghost" onclick="location.reload()">Обновить</button></p>
+    <p style="margin-top:18px"><button class="btn ghost" onclick="location.reload()" data-txt="reload_button">Обновить</button></p>
   </div>
 
   <div id="closed" class="state hidden">
@@ -236,7 +236,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 
   <div id="app" class="hidden">
     <div class="steps"><div id="s1" class="on"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></div>
-    <div class="step-label" id="stepLabel">Шаг 1 из 4 — о вас</div>
+    <div class="step-label" id="stepLabel"></div>
 
     <!-- ШАГ 1 -->
     <section id="step1">
@@ -265,6 +265,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
       <p class="hint" id="durNote" style="margin-bottom:12px"></p>
       <div class="tabs" id="tabs"></div>
       <div id="blockTheme" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
+      <div id="blockNote" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
       <div id="days"></div>
       <div id="pcPending" class="note hidden"></div>
       <div class="note" style="text-align:left;margin-top:16px" data-txt="slot_note">Примечание: при регистрации вы выбираете один часовой слот. Администратор может назначить вам любой 15-минутный слот в рамках выбранного промежутка, чтобы обеспечить более справедливое распределение пар.</div>
@@ -304,7 +305,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <div class="bar hidden" id="bar">
   <div class="bar-in">
     <div class="bar-count" id="barCount"></div>
-    <button class="btn ghost hidden" id="back">Назад</button>
+    <button class="btn ghost hidden" id="back" data-txt="back_button">Назад</button>
     <button class="btn" id="next">Далее</button>
   </div>
 </div>
@@ -314,7 +315,7 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzIinfeQEDFvCsXVHiLXUjG24h2ixHPeUYfY8DEXdWCDyjElHZv9yKQeTmsphP6lkSpkA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyJZq-kDyEzMUyNOmPLa-FP02fuj_Qz4ST2lUS_KA1GqEb6VUo47I177bLKYFUFp0Jhsg/exec';
 /* ──────────────────────────────── */
 
 const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{}, texts:{} };
@@ -337,7 +338,7 @@ async function boot(){
   } catch (err) {
     $('loading').classList.add('hidden');
     $('fatal').classList.remove('hidden');
-    $('fatalText').textContent = 'Не удалось связаться с сервером. Проверьте интернет и обновите страницу.';
+    $('fatalText').textContent = txt('error_text', 'Не удалось связаться с сервером. Проверьте интернет и обновите страницу.');
     return;
   }
   $('loading').classList.add('hidden');
@@ -352,7 +353,7 @@ async function boot(){
 
   if (!c.open) {
     $('closed').classList.remove('hidden');
-    $('closedText').textContent = c.closed_reason || 'Приём заявок временно приостановлен.';
+    $('closedText').textContent = c.closed_reason || txt('closed_text', 'Приём заявок временно приостановлен.');
     return;
   }
 
@@ -400,37 +401,44 @@ function buildTabs(){
   });
   renderDays();
 
-  const first = S.slots.filter(function(s){ return s.block === S.block; })[0];
-  if (first) {
-    const mins = (toMin(first.end) || 1440) - toMin(first.start);
-    $('durNote').textContent = txt('slots_intro',
-      'Одно выступление — ' + mins + ' мин. Можно выбрать несколько слотов, в том числе в разные дни. Нажмите на день, чтобы раскрыть время.')
-      .replace('{мин}', mins);
-  }
+  const intro = txt('slots_intro', 'Можно выбрать несколько слотов, в том числе в разные дни. Нажмите на день, чтобы раскрыть время.');
+  $('durNote').textContent = intro;
+  $('durNote').classList.toggle('hidden', !intro);
 
   const weekNote = $('blockTheme');
   if (S.block === 'Тематическая неделя' && S.cfg.theme_week_title) {
     weekNote.classList.remove('hidden');
-    weekNote.innerHTML = 'Тема недели: <b style="color:var(--text)">' + esc(S.cfg.theme_week_title) +
-      '</b><br>У каждого дня внутри недели свой талант — он подписан на карточке дня.';
+    weekNote.innerHTML = '<b style="color:var(--text)">' +
+      txt('week_theme_label', 'Тема недели: ') + esc(S.cfg.theme_week_title) + '</b><br>' +
+      esc(txt('week_theme_note', 'У каждого дня внутри недели свой талант — он подписан на карточке дня.'));
   } else weekNote.classList.add('hidden');
+
+  // примечание, своё для каждой вкладки
+  const blockNote = $('blockNote');
+  const noteKey = S.block === 'День ПК' ? 'pc_block_note'
+    : (S.block === 'Тематическая неделя' ? 'week_block_note' : 'friday_block_note');
+  const noteText = txt(noteKey, S.block === 'День ПК'
+    ? 'Примечание: при регистрации на день ПК вы выбираете один часовой слот. Администратор может назначить вам любой 15-минутный слот в рамках выбранного промежутка, чтобы обеспечить более справедливое распределение пар.'
+    : '');
+  if (noteText) { blockNote.classList.remove('hidden'); blockNote.textContent = noteText; }
+  else blockNote.classList.add('hidden');
 
   // дни ПК, у которых ещё не назначено время
   const pending = S.cfg.pc_pending || [];
   const note = $('pcPending');
   if (pending.length) {
     note.classList.remove('hidden');
-    note.innerHTML = (pending.length > 1 ? 'Дни ПК: ' : 'День ПК: ') +
+    note.textContent = (pending.length > 1 ? txt('pc_pending_many', 'Дни ПК: ') : txt('pc_pending_one', 'День ПК: ')) +
       pending.map(function(d){
-        return esc(d.date_label) + (d.talent ? ' (' + esc(d.talent) + ')' : '');
-      }).join(', ') + '. Время уточняется, запись откроем отдельно.';
+        return d.date_label + (d.talent ? ' (' + d.talent + ')' : '');
+      }).join(', ') + '. ' + txt('pc_pending_tail', 'Время уточняется, запись откроем отдельно.');
   } else note.classList.add('hidden');
 }
 
 function renderDays(){
   const box = $('days');
   const mine = S.slots.filter(function(s){ return s.block === S.block; });
-  if (!mine.length) { box.innerHTML = '<div class="note">В этом блоке пока нет слотов.</div>'; return; }
+  if (!mine.length) { box.innerHTML = '<div class="note">' + esc(txt('block_empty', 'В этом блоке пока нет слотов.')) + '</div>'; return; }
 
   const byDate = [];
   mine.forEach(function(s){
@@ -474,12 +482,12 @@ function slotEl(s){
   for (let i = 0; i < S.cfg.max_per_slot; i++) seats += '<i class="seat' + (i < s.taken ? ' busy' : '') + '"></i>';
   b.innerHTML = '<div class="t">' + s.start + '</div><div class="seats">' + seats + '</div>';
   b.onclick = function(){
-    if (s.is_full && !on) { toast('Слот ' + s.start + ' уже занят — выберите другой.'); return; }
+    if (s.is_full && !on) { toast(txt('slot_taken', 'Слот {время} уже занят — выберите другой.').replace('{время}', s.start)); return; }
     const i = S.selected.indexOf(s.slot_id);
     if (i !== -1) S.selected.splice(i, 1);
     else {
       const lim = S.cfg.max_slots_per_user;
-      if (lim > 0 && S.selected.length >= lim) { toast('Больше ' + lim + ' слотов на один Bigo ID выбрать нельзя.'); return; }
+      if (lim > 0 && S.selected.length >= lim) { toast(txt('slot_limit', 'Больше {лимит} слотов на один Bigo ID выбрать нельзя.').replace('{лимит}', lim)); return; }
       S.selected.push(s.slot_id);
     }
     renderDays();
@@ -492,12 +500,15 @@ function paintBar(){
   const n = S.selected.length;
   const days = selectedDays().length;
   const count = $('barCount');
-  if (S.step === 1) count.innerHTML = '<b>Заполните данные</b>Дальше выберете слоты';
-  else if (S.step === 2) count.innerHTML = n ? '<b>Выбрано слотов: ' + n + '</b>Можно из разных дней' : '<b>Слоты не выбраны</b>Нажмите на время';
-  else if (S.step === 3) count.innerHTML = '<b>Тема на каждый день</b>Дней: ' + days;
-  else count.innerHTML = '<b>Проверьте заявку</b>Слотов: ' + n;
+  const bar = function(a, b){ return '<b>' + esc(a) + '</b>' + esc(b); };
+  if (S.step === 1) count.innerHTML = bar(txt('bar1_title', 'Заполните данные'), txt('bar1_sub', 'Дальше выберете слоты'));
+  else if (S.step === 2) count.innerHTML = n
+    ? bar(txt('bar2_title', 'Выбрано слотов: {n}').replace('{n}', n), txt('bar2_sub', 'Можно из разных дней'))
+    : bar(txt('bar2_empty_title', 'Слоты не выбраны'), txt('bar2_empty_sub', 'Нажмите на время'));
+  else if (S.step === 3) count.innerHTML = bar(txt('bar3_title', 'Тема на каждый день'), txt('bar3_sub', 'Дней: {n}').replace('{n}', days));
+  else count.innerHTML = bar(txt('bar4_title', 'Проверьте заявку'), txt('bar4_sub', 'Слотов: {n}').replace('{n}', n));
 
-  $('next').textContent = S.step === 4 ? 'Отправить заявку' : 'Далее';
+  $('next').textContent = S.step === 4 ? txt('submit_button', 'Отправить заявку') : txt('next_button', 'Далее');
   $('next').disabled = (S.step === 2 && n === 0) || S.sending;
   $('back').classList.toggle('hidden', S.step === 1);
 }
@@ -506,8 +517,10 @@ function go(step){
   S.step = step;
   ['step1','step2','step3','step4'].forEach(function(id, i){ $(id).classList.toggle('hidden', i + 1 !== step); });
   ['s1','s2','s3','s4'].forEach(function(id, i){ $(id).classList.toggle('on', i < step); });
-  $('stepLabel').textContent = 'Шаг ' + step + ' из 4 — ' +
-    ['о вас','выбор слотов','темы выступлений','подтверждение'][step - 1];
+  $('stepLabel').textContent = txt('step_label', 'Шаг {n} из 4 — {название}')
+    .replace('{n}', step)
+    .replace('{название}', [txt('step1_name', 'о вас'), txt('step2_name', 'выбор слотов'),
+      txt('step3_name', 'темы выступлений'), txt('step4_name', 'подтверждение')][step - 1]);
   if (step === 3) renderTopics();
   if (step === 4) renderSummary();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -559,7 +572,7 @@ function renderTopics(){
       err.className = 'err-msg';
 
       const sel = document.createElement('select');
-      sel.innerHTML = '<option value="">Категория выступления</option>';
+      sel.innerHTML = '<option value="">' + esc(txt('category_placeholder', 'Категория выступления')) + '</option>';
       (S.cfg.categories || []).forEach(function(name){
         const o = document.createElement('option');
         o.value = name; o.textContent = name;
@@ -568,7 +581,7 @@ function renderTopics(){
       sel.value = S.cats[key] || '';
 
       const other = document.createElement('input');
-      other.placeholder = 'Укажите свой тип контента';
+      other.placeholder = txt('category_other_placeholder', 'Укажите свой тип контента');
       other.style.marginTop = '8px';
       other.value = S.catsOther[key] || '';
       other.className = S.cats[key] === 'Другое' ? '' : 'hidden';
@@ -582,7 +595,7 @@ function renderTopics(){
 
       const ta = document.createElement('textarea');
       ta.style.marginTop = '8px';
-      ta.placeholder = 'Тема ваших выступлений в этот день';
+      ta.placeholder = txt('topic_placeholder', 'Тема ваших выступлений в этот день');
       ta.value = S.topics[key] || '';
       ta.oninput = function(){ S.topics[key] = ta.value; ta.classList.remove('err'); err.classList.remove('show'); };
 
@@ -605,13 +618,13 @@ function validateTopics(){
     const val = (S.topics[c._key] || '').trim();
     if (!(S.cats[c._key] || '').trim()){
       c._sel.classList.add('err');
-      c._err.textContent = 'Выберите категорию выступления для этого дня.';
+      c._err.textContent = txt('err_category', 'Выберите категорию выступления для этого дня.');
       c._err.classList.add('show');
       if (!first) first = c;
       ok = false;
     } else if (val.length < 3){
       c._input.classList.add('err');
-      c._err.textContent = 'Напишите тему выступления для этого дня.';
+      c._err.textContent = txt('err_topic', 'Напишите тему выступления для этого дня.');
       c._err.classList.add('show');
       if (!first) first = c;
       ok = false;
@@ -622,7 +635,7 @@ function validateTopics(){
 }
 
 $('back').onclick = function(){ go(S.step - 1); };
-$('refresh').onclick = function(){ load(false).then(buildTabs).then(function(){ toast('Свободные места обновлены'); }).catch(function(){ toast('Не удалось обновить'); }); };
+$('refresh').onclick = function(){ load(false).then(buildTabs).then(function(){ toast(txt('refresh_ok', 'Свободные места обновлены')); }).catch(function(){ toast(txt('refresh_fail', 'Не удалось обновить')); }); };
 
 /* ---------- валидация ---------- */
 function form(){
@@ -682,9 +695,9 @@ function clearErr(){
 function validate(){
   clearErr();
   const f = form(); let ok = true;
-  if (!/^[A-Za-z0-9._]{4,40}$/.test(f.bigo_id)) ok = fail('bigo', 'Ошибка в ID — введите верный BIGO ID.');
-  if (!/^[A-Za-z0-9._]{4,40}$/.test(f.agent_id)) ok = fail('agent', 'В ID агента ошибка — введите верный ID агента.') && ok;
-  if (!/^https?:\/\/\S+$/i.test(f.video_url)) ok = fail('video', 'Ссылка должна начинаться с http:// или https://') && ok;
+  if (!/^[A-Za-z0-9._]{4,40}$/.test(f.bigo_id)) ok = fail('bigo', txt('err_bigo', 'Ошибка в ID — введите верный BIGO ID.'));
+  if (!/^[A-Za-z0-9._]{4,40}$/.test(f.agent_id)) ok = fail('agent', txt('err_agent', 'В ID агента ошибка — введите верный ID агента.')) && ok;
+  if (!/^https?:\/\/\S+$/i.test(f.video_url)) ok = fail('video', txt('err_video', 'Ссылка должна начинаться с http:// или https://')) && ok;
   if (!ok) { const bad = document.querySelector('.err'); if (bad) bad.scrollIntoView({ block:'center', behavior:'smooth' }); }
   return ok;
 }
@@ -705,8 +718,9 @@ function renderSummary(){
   });
 
   const f = form();
-  $('sumData').innerHTML = '<h3>Ваши данные</h3>' +
-    row('Bigo ID', f.bigo_id) + row('ID агента', f.agent_id) + row('Видео', f.video_url);
+  $('sumData').innerHTML = '<h3>' + esc(txt('summary_data_title', 'Ваши данные')) + '</h3>' +
+    row(txt('bigo_label', 'Bigo ID'), f.bigo_id) + row(txt('agent_label', 'ID агента'), f.agent_id) +
+    row(txt('summary_video', 'Видео'), f.video_url);
 }
 function row(k, v){ return '<div class="sum-row"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
 
@@ -718,7 +732,7 @@ $('next').onclick = async function(){
   if (S.sending) return;
 
   S.sending = true; paintBar();
-  $('next').textContent = 'Отправляем…';
+  $('next').textContent = txt('sending_button', 'Отправляем…');
   const topics = {}, categories = {};
   selectedDays().forEach(function(d){
     const key = topicKey(d);
@@ -741,12 +755,12 @@ $('next').onclick = async function(){
       $('step4').classList.add('hidden');
       $('done').classList.remove('hidden');
       $('bar').classList.add('hidden');
-      $('doneIds').textContent = 'Номера заявок: ' + data.request_ids.join(', ');
+      $('doneIds').textContent = txt('done_ids', 'Номера заявок: ') + data.request_ids.join(', ');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    toast(data.error || 'Заявку не приняли. Попробуйте ещё раз.');
+    toast(data.error || txt('err_generic', 'Заявку не приняли. Попробуйте ещё раз.'));
     if (data.conflicted_slots && data.conflicted_slots.length) {
       data.conflicted_slots.forEach(function(id){
         const i = S.selected.indexOf(id); if (i !== -1) S.selected.splice(i, 1);
@@ -764,10 +778,10 @@ $('next').onclick = async function(){
       });
     }
   } catch (err) {
-    toast('Нет связи с сервером. Данные сохранены на странице — попробуйте отправить ещё раз.');
+    toast(txt('err_network', 'Нет связи с сервером. Данные сохранены на странице — попробуйте отправить ещё раз.'));
   } finally {
     S.sending = false;
-    $('next').textContent = S.step === 4 ? 'Отправить заявку' : 'Далее';
+    $('next').textContent = S.step === 4 ? txt('submit_button', 'Отправить заявку') : txt('next_button', 'Далее');
     paintBar();
   }
 };
