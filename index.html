@@ -92,20 +92,16 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 
 /* ── день + слоты ── */
 .day{border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:14px;overflow:hidden}
-.day-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;user-select:none}
-.day.open .day-head{border-bottom:1px solid var(--line)}
+.day-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 .day-date{font-family:Unbounded,sans-serif;font-weight:500;font-size:1rem}
 .day-week{font-size:.76rem;color:var(--muted);text-transform:lowercase}
 .day-meta{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .day-free{font-size:.74rem;color:var(--muted);text-align:right;line-height:1.25}
-.chev{color:var(--muted);font-size:.7rem;transition:transform .15s ease}
-.day.open .chev{transform:rotate(180deg)}
 .day-talent{
   display:block;margin-top:4px;font-size:.8rem;color:var(--hot);font-weight:700;
   letter-spacing:.02em
 }
-.slots{display:none;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;padding:12px}
-.day.open .slots{display:grid}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;padding:12px}
 .slot{
   border:1px solid var(--line);border-radius:10px;background:var(--ink-2);
   padding:8px 4px 7px;text-align:center;cursor:pointer;font-family:inherit;color:var(--text);
@@ -120,6 +116,11 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 .slot.on .seat{background:rgba(255,255,255,.35)}
 .slot.on .seat.busy{background:#fff}
 .slot.full{opacity:.32;cursor:not-allowed}
+.slot.free-slot{padding:11px 4px 10px}
+.linkbtn{
+  background:none;border:0;padding:0;margin-left:6px;color:var(--hot);
+  font-family:inherit;font-size:inherit;font-weight:700;cursor:pointer;text-decoration:underline
+}
 .slot.full .t{text-decoration:line-through}
 .slot.flash{animation:flash .9s ease 2}
 @keyframes flash{0%,100%{border-color:var(--line)}50%{border-color:var(--hot)}}
@@ -238,8 +239,32 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
     <div class="steps"><div id="s1" class="on"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></div>
     <div class="step-label" id="stepLabel"></div>
 
-    <!-- ШАГ 1 -->
-    <section id="step1">
+    <!-- ШАГ 1 — выбор слотов -->
+    <section id="step_slots">
+      <p class="hint" id="durNote" style="margin-bottom:12px"></p>
+      <div class="tabs" id="tabs"></div>
+      <div id="blockTheme" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
+      <div id="blockNote" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
+      <div id="days"></div>
+      <div id="pcPending" class="note hidden"></div>
+      <div class="note" style="text-align:left;margin-top:16px" data-txt="slot_note">Примечание: при регистрации вы выбираете один часовой слот. Администратор может назначить вам любой 15-минутный слот в рамках выбранного промежутка, чтобы обеспечить более справедливое распределение пар.</div>
+      <p style="text-align:center;margin:18px 0 0">
+        <button class="btn ghost" id="refresh" data-txt="refresh_button">Обновить свободные места</button>
+      </p>
+    </section>
+
+    <!-- ШАГ 2 — темы по дням -->
+    <section id="step_topics" class="hidden">
+      <div class="note" style="text-align:left;margin-bottom:16px" data-txt="topics_intro">У каждого дня своя тематика. Придумайте название выступления, в котором видна связь с темой дня — нейтральные названия вроде «Мой эфир» не принимаем. Тема действует на все слоты, которые вы заняли в этот день.</div>
+      <div id="topicDays"></div>
+    </section>
+
+    <!-- ШАГ 3 — о вас -->
+    <section id="step_about" class="hidden">
+      <div id="savedNote" class="note hidden" style="text-align:left;margin-bottom:16px">
+        <span data-txt="saved_note">Данные подставлены из вашей прошлой заявки — проверьте и поправьте, если что-то изменилось.</span>
+        <button type="button" id="clearSaved" class="linkbtn" data-txt="saved_clear">Очистить</button>
+      </div>
       <div class="field">
         <label for="bigo"><span data-txt="bigo_label">Bigo ID</span> <span>*</span></label>
         <p class="hint" data-txt="bigo_hint">Если копируете из приложения вместе с подписью «ID: », она уберётся сама.</p>
@@ -266,28 +291,8 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
       </div>
     </section>
 
-    <!-- ШАГ 2 -->
-    <section id="step2" class="hidden">
-      <p class="hint" id="durNote" style="margin-bottom:12px"></p>
-      <div class="tabs" id="tabs"></div>
-      <div id="blockTheme" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
-      <div id="blockNote" class="note hidden" style="text-align:left;margin-bottom:14px"></div>
-      <div id="days"></div>
-      <div id="pcPending" class="note hidden"></div>
-      <div class="note" style="text-align:left;margin-top:16px" data-txt="slot_note">Примечание: при регистрации вы выбираете один часовой слот. Администратор может назначить вам любой 15-минутный слот в рамках выбранного промежутка, чтобы обеспечить более справедливое распределение пар.</div>
-      <p style="text-align:center;margin:18px 0 0">
-        <button class="btn ghost" id="refresh" data-txt="refresh_button">Обновить свободные места</button>
-      </p>
-    </section>
-
-    <!-- ШАГ 3 — темы по дням -->
-    <section id="step3" class="hidden">
-      <div class="note" style="text-align:left;margin-bottom:16px" data-txt="topics_intro">У каждого дня своя тематика. Придумайте название выступления, в котором видна связь с темой дня — нейтральные названия вроде «Мой эфир» не принимаем. Тема действует на все слоты, которые вы заняли в этот день.</div>
-      <div id="topicDays"></div>
-    </section>
-
-    <!-- ШАГ 4 -->
-    <section id="step4" class="hidden">
+    <!-- ШАГ 4 — подтверждение -->
+    <section id="step_confirm" class="hidden">
       <div class="sum">
         <h3 data-txt="summary_slots_title">Ваши слоты</h3>
         <div class="pill-list" id="sumSlots"></div>
@@ -321,10 +326,10 @@ input.err,select.err,textarea.err{border-color:var(--hot)}
 <script>
 /* ─────────── НАСТРОЙКА ───────────
    Вставьте сюда ссылку вашего Web App из Apps Script (заканчивается на /exec) */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyt3hnw6zS0XmGrTkaMtbA-7UkcXar7TbBvnkZeeQENW4Ba_T67Zyx8o3jsiv8o6UWl_w/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzdUaESVPiLA55f9pX5za07vzjLavUnnJ_g0E_qquTa6jc2snP_Y8TC4H77udsdH-RY9Q/exec';
 /* ──────────────────────────────── */
 
-const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, open:{}, topics:{}, cats:{}, catsOther:{}, texts:{} };
+const S = { cfg:null, slots:[], block:null, selected:[], step:1, sending:false, topics:{}, cats:{}, catsOther:{}, texts:{} };
 const $ = function(id){ return document.getElementById(id); };
 
 /* ---------- загрузка ---------- */
@@ -374,7 +379,7 @@ async function boot(){
   paintBar();
 
   setInterval(function(){
-    if (S.step === 2 && !S.sending) load(false).then(renderDays).catch(function(){});
+    if (S.step === 1 && !S.sending) load(false).then(renderDays).catch(function(){});
   }, 60000);
 }
 
@@ -459,20 +464,18 @@ function renderDays(){
   });
 
   box.innerHTML = '';
-  byDate.forEach(function(day, idx){
-    if (S.open[day.date] === undefined) S.open[day.date] = (idx === 0);
+  byDate.forEach(function(day){
+    const unlimited = day.list.length && day.list[0].unlimited;
     const free = day.list.filter(function(s){ return !s.is_full; }).length;
     const el = document.createElement('div');
-    el.className = 'day' + (S.open[day.date] ? ' open' : '');
+    el.className = 'day open';
     const head = document.createElement('div');
     head.className = 'day-head';
     head.innerHTML =
       '<div><div class="day-date">' + esc(day.label) + ' <span class="day-week">' + esc(day.weekday) + '</span></div>' +
-        (day.talent ? '<span class="day-talent">Тема: ' + esc(day.talent) + '</span>' : '') +
+        (day.talent ? '<span class="day-talent">' + esc(txt('day_theme_label', 'Тема: ')) + esc(day.talent) + '</span>' : '') +
       '</div>' +
-      '<div class="day-meta"><div class="day-free">свободно<br>' + free + ' из ' + day.list.length + '</div>' +
-      '<span class="chev">▼</span></div>';
-    head.onclick = function(){ S.open[day.date] = !S.open[day.date]; el.classList.toggle('open'); };
+      (unlimited ? '' : '<div class="day-meta"><div class="day-free">свободно<br>' + free + ' из ' + day.list.length + '</div></div>');
     el.appendChild(head);
     const grid = document.createElement('div');
     grid.className = 'slots';
@@ -486,19 +489,24 @@ function renderDays(){
 function slotEl(s){
   const b = document.createElement('button');
   const on = S.selected.indexOf(s.slot_id) !== -1;
-  b.className = 'slot' + (s.is_full && !on ? ' full' : '') + (on ? ' on' : '');
+  b.className = 'slot' + (s.is_full && !on ? ' full' : '') + (on ? ' on' : '') + (s.unlimited ? ' free-slot' : '');
   b.dataset.id = s.slot_id;
-  b.title = s.start + '–' + s.end + (s.is_full ? ' · мест нет' : ' · свободно ' + s.free + ' из ' + S.cfg.max_per_slot);
+  b.title = s.start + '–' + s.end + (s.unlimited ? ''
+    : (s.is_full ? ' · мест нет' : ' · свободно ' + s.free + ' из ' + s.max_per_slot));
   let seats = '';
-  for (let i = 0; i < S.cfg.max_per_slot; i++) seats += '<i class="seat' + (i < s.taken ? ' busy' : '') + '"></i>';
-  b.innerHTML = '<div class="t">' + s.start + '</div><div class="seats">' + seats + '</div>';
+  if (!s.unlimited) {
+    for (let i = 0; i < s.max_per_slot; i++) seats += '<i class="seat' + (i < s.taken ? ' busy' : '') + '"></i>';
+    seats = '<div class="seats">' + seats + '</div>';
+  }
+  b.innerHTML = '<div class="t">' + s.start + '</div>' + seats;
   b.onclick = function(){
     if (s.is_full && !on) { toast(txt('slot_taken', 'Слот {время} уже занят — выберите другой.').replace('{время}', s.start)); return; }
     const i = S.selected.indexOf(s.slot_id);
     if (i !== -1) S.selected.splice(i, 1);
     else {
-      const lim = S.cfg.max_slots_per_user;
-      if (lim > 0 && S.selected.length >= lim) { toast(txt('slot_limit', 'Больше {лимит} слотов на один Bigo ID выбрать нельзя.').replace('{лимит}', lim)); return; }
+      const lim = s.unlimited ? 0 : S.cfg.max_slots_per_user;
+      const counted = S.selected.map(slotById).filter(function(x){ return x && !x.unlimited; }).length;
+      if (lim > 0 && counted >= lim) { toast(txt('slot_limit', 'Больше {лимит} слотов на один Bigo ID выбрать нельзя.').replace('{лимит}', lim)); return; }
       S.selected.push(s.slot_id);
     }
     renderDays();
@@ -512,27 +520,30 @@ function paintBar(){
   const days = selectedDays().length;
   const count = $('barCount');
   const bar = function(a, b){ return '<b>' + esc(a) + '</b>' + esc(b); };
-  if (S.step === 1) count.innerHTML = bar(txt('bar1_title', 'Заполните данные'), txt('bar1_sub', 'Дальше выберете слоты'));
-  else if (S.step === 2) count.innerHTML = n
-    ? bar(txt('bar2_title', 'Выбрано слотов: {n}').replace('{n}', n), txt('bar2_sub', 'Можно из разных дней'))
-    : bar(txt('bar2_empty_title', 'Слоты не выбраны'), txt('bar2_empty_sub', 'Нажмите на время'));
-  else if (S.step === 3) count.innerHTML = bar(txt('bar3_title', 'Тема на каждый день'), txt('bar3_sub', 'Дней: {n}').replace('{n}', days));
-  else count.innerHTML = bar(txt('bar4_title', 'Проверьте заявку'), txt('bar4_sub', 'Слотов: {n}').replace('{n}', n));
+  if (S.step === 1) count.innerHTML = n
+    ? bar(txt('bar_slots_title', 'Выбрано слотов: {n}').replace('{n}', n), txt('bar_slots_sub', 'Можно из разных дней'))
+    : bar(txt('bar_slots_empty_title', 'Слоты не выбраны'), txt('bar_slots_empty_sub', 'Нажмите на время'));
+  else if (S.step === 2) count.innerHTML = bar(txt('bar_topics_title', 'Тема на каждый день'), txt('bar_topics_sub', 'Дней: {n}').replace('{n}', days));
+  else if (S.step === 3) count.innerHTML = bar(txt('bar_about_title', 'Расскажите о себе'), txt('bar_about_sub', 'Последний шаг перед проверкой'));
+  else count.innerHTML = bar(txt('bar_confirm_title', 'Проверьте заявку'), txt('bar_confirm_sub', 'Слотов: {n}').replace('{n}', n));
 
   $('next').textContent = S.step === 4 ? txt('submit_button', 'Отправить заявку') : txt('next_button', 'Далее');
-  $('next').disabled = (S.step === 2 && n === 0) || S.sending;
+  $('next').disabled = (S.step === 1 && n === 0) || S.sending;
   $('back').classList.toggle('hidden', S.step === 1);
 }
 
+const STEPS = ['step_slots', 'step_topics', 'step_about', 'step_confirm'];
+
 function go(step){
   S.step = step;
-  ['step1','step2','step3','step4'].forEach(function(id, i){ $(id).classList.toggle('hidden', i + 1 !== step); });
+  STEPS.forEach(function(id, i){ $(id).classList.toggle('hidden', i + 1 !== step); });
   ['s1','s2','s3','s4'].forEach(function(id, i){ $(id).classList.toggle('on', i < step); });
   $('stepLabel').textContent = txt('step_label', 'Шаг {n} из 4 — {название}')
     .replace('{n}', step)
-    .replace('{название}', [txt('step1_name', 'о вас'), txt('step2_name', 'выбор слотов'),
-      txt('step3_name', 'темы выступлений'), txt('step4_name', 'подтверждение')][step - 1]);
-  if (step === 3) renderTopics();
+    .replace('{название}', [txt('step_name_slots', 'выбор слотов'), txt('step_name_topics', 'темы выступлений'),
+      txt('step_name_about', 'о вас'), txt('step_name_confirm', 'подтверждение')][step - 1]);
+  if (step === 2) renderTopics();
+  if (step === 3) restoreProfile();
   if (step === 4) renderSummary();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   paintBar();
@@ -698,6 +709,51 @@ function applyTexts(map){
   if (head) $('mainTitle').innerHTML = esc(head).replace(/\*(.+?)\*/g, '<em>$1</em>');
 }
 
+/* ---------- запоминание данных ведущего ---------- */
+/* Хранится только в браузере самого ведущего: на сервер ничего не уходит.
+   В WebView приложения хранилище может быть недоступно — поэтому всё в try/catch. */
+const PROFILE_KEY = 'mystage_profile';
+const PROFILE_TTL_DAYS = 90;
+
+function saveProfile(f){
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({
+      bigo_id: f.bigo_id, agent_id: f.agent_id, contact: f.contact,
+      video_url: f.video_url, saved_at: Date.now()
+    }));
+  } catch (err) { /* приватный режим или запрет хранилища — просто не сохраняем */ }
+}
+
+function loadProfile(){
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    const age = (Date.now() - (data.saved_at || 0)) / 86400000;
+    if (age > PROFILE_TTL_DAYS) { forgetProfile(); return null; }
+    return data;
+  } catch (err) { return null; }
+}
+
+function forgetProfile(){
+  try { localStorage.removeItem(PROFILE_KEY); } catch (err) {}
+}
+
+/** Подставляет сохранённые данные, если поля ещё пустые. */
+function restoreProfile(){
+  const data = loadProfile();
+  const note = $('savedNote');
+  if (!data) { note.classList.add('hidden'); return; }
+
+  let filled = false;
+  [['bigo', 'bigo_id'], ['agent', 'agent_id'], ['contact', 'contact'], ['video', 'video_url']]
+    .forEach(function(pair){
+      const el = $(pair[0]);
+      if (!el.value && data[pair[1]]) { el.value = data[pair[1]]; filled = true; }
+    });
+  note.classList.toggle('hidden', !filled);
+}
+
 /** Убирает подпись «ID:» и пробелы, оставляя сам идентификатор. Общая для Bigo ID и ID агента. */
 function cleanBigoId(v){
   return String(v || '').replace(/^\s*ID\s*[:：]\s*/i, '').replace(/\s+/g, '');
@@ -757,9 +813,9 @@ function row(k, v){ return '<div class="sum-row"><span>' + k + '</span><b>' + es
 
 /* ---------- отправка ---------- */
 $('next').onclick = async function(){
-  if (S.step === 1) { if (validate()) go(2); return; }
-  if (S.step === 2) { if (S.selected.length) go(3); return; }
-  if (S.step === 3) { if (validateTopics()) go(4); return; }
+  if (S.step === 1) { if (S.selected.length) go(2); return; }
+  if (S.step === 2) { if (validateTopics()) go(3); return; }
+  if (S.step === 3) { if (validate()) go(4); return; }
   if (S.sending) return;
 
   S.sending = true; paintBar();
@@ -783,7 +839,8 @@ $('next').onclick = async function(){
     const data = await res.json();
 
     if (data.ok) {
-      $('step4').classList.add('hidden');
+      saveProfile(payload);
+      $('step_confirm').classList.add('hidden');
       $('done').classList.remove('hidden');
       $('bar').classList.add('hidden');
       $('doneIds').textContent = txt('done_ids', 'Номера заявок: ') + data.request_ids.join(', ');
@@ -797,11 +854,7 @@ $('next').onclick = async function(){
         const i = S.selected.indexOf(id); if (i !== -1) S.selected.splice(i, 1);
       });
       await load(false);
-      data.conflicted_slots.forEach(function(id){
-        const s = slotById(id);
-        if (s) S.open[s.date] = true;
-      });
-      go(2);
+      go(1);
       renderDays();
       data.conflicted_slots.forEach(function(id){
         const el = document.querySelector('.slot[data-id="' + id + '"]');
