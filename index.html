@@ -387,7 +387,7 @@ async function boot(){
 function toMin(t){ const p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
 
 function blocksPresent(){
-  const order = ['Пятница','Тематическая неделя','День ПК'];
+  const order = ['Пятница','День ПК','Тематическая неделя'];
   const found = {};
   S.slots.forEach(function(s){ found[s.block] = true; });
   return order.filter(function(b){ return found[b]; });
@@ -568,7 +568,7 @@ function renderTopics(){
   const box = $('topicDays');
   box.innerHTML = '';
   const days = selectedDays();
-  const order = ['Тематическая неделя', 'Пятница', 'День ПК'];
+  const order = ['Пятница', 'День ПК', 'Тематическая неделя'];
 
   order.forEach(function(block){
     const mine = days.filter(function(d){ return d.block === block; });
